@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, initial-scale=1.0">
+  <title>PRESSWORK LABYRINTH — Two-Plate Linocut Maze</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="stage-shell">
+    <canvas id="press-canvas" width="1280" height="720" aria-label="Presswork Labyrinth 1280x720 Canvas"></canvas>
+  </main>
+  <script src="src/data/presswork-config.js"></script>
+  <script src="src/data/plates-catalog.js"></script>
+  <script src="src/engine/seeded-random.js"></script>
+  <script src="src/engine/audio-synth.js"></script>
+  <script src="src/systems/dead-end-sense.js"></script>
+  <script src="src/systems/maze-generator.js"></script>
+  <script src="src/systems/automap-tracker.js"></script>
+  <script src="src/systems/campaign-progress.js"></script>
+  <script src="src/systems/presswork-simulation.js"></script>
+  <script src="src/engine/input-controller.js"></script>
+  <script src="src/render/paper-textures.js"></script>
+  <script src="src/render/linocut-maze-renderer.js"></script>
+  <script src="src/render/pressman-stamps-renderer.js"></script>
+  <script src="src/ui/letterpress-hud.js"></script>
+  <script src="src/ui/overlays-and-atlas.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
