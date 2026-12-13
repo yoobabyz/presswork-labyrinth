@@ -482,6 +482,161 @@
     ctx.fillText('Q·SLIT', tr.cx, ty + tagH * 0.5 + 0.5);
   }
 
+  function renderQuoinTurntables(ctx, maze) {
+    if (!maze.turntables || maze.turntables.length === 0) return;
+    for (let i = 0; i < maze.turntables.length; i++) {
+      const tt = maze.turntables[i];
+      const tr = tileRect(tt.c, tt.r);
+      ctx.save();
+      ctx.translate(tr.cx, tr.cy);
+
+      // Recessed dark socket ring on paper floor.
+      ctx.fillStyle = 'rgba(26, 23, 21, 0.24)';
+      ctx.beginPath();
+      ctx.arc(2, 2, 16.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(tt.angleRad || 0);
+
+      // Outer notched Brass Quoin Gear wheel.
+      ctx.fillStyle = PALETTE.brassOchre;
+      ctx.strokeStyle = PALETTE.keyInk;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let g = 0; g < 16; g++) {
+        const ang = (g / 16) * Math.PI * 2;
+        const rad = g % 2 === 0 ? 16.2 : 13.8;
+        const gx = Math.cos(ang) * rad;
+        const gy = Math.sin(ang) * rad;
+        if (g === 0) ctx.moveTo(gx, gy);
+        else ctx.lineTo(gx, gy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Open passage slot (vertical in local space; rotates 90 deg when horizontal).
+      ctx.fillStyle = PALETTE.paperHalo;
+      ctx.fillRect(-5.5, -14.5, 11, 29);
+      ctx.strokeStyle = PALETTE.keyInk;
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(-5.5, -14.5, 11, 29);
+
+      // Dark woodblock quadrant baffles on the two blocked sides.
+      ctx.fillStyle = PALETTE.keyInk;
+      ctx.fillRect(-12.5, -7.5, 6.5, 15);
+      ctx.fillRect(6, -7.5, 6.5, 15);
+
+      // Crisp double-arrow direction glyph inside open passage.
+      ctx.strokeStyle = PALETTE.brassOchreDark;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(0, 10);
+      ctx.moveTo(-3, -7);
+      ctx.lineTo(0, -10.5);
+      ctx.lineTo(3, -7);
+      ctx.moveTo(-3, 7);
+      ctx.lineTo(0, 10.5);
+      ctx.lineTo(3, 7);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Crisp upright '[F]' key badge tucked cleanly on top-right corner of the turntable.
+      ctx.fillStyle = PALETTE.keyInk;
+      ctx.fillRect(tr.x + tr.w - 13, tr.y - 4, 14, 13);
+      ctx.strokeStyle = PALETTE.paperHalo;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(tr.x + tr.w - 13, tr.y - 4, 14, 13);
+      ctx.fillStyle = PALETTE.brassOchre;
+      ctx.font = '900 9px "Inter", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('F', tr.x + tr.w - 6, tr.y + 3);
+    }
+  }
+
+  function renderBrayerRollers(ctx, maze) {
+    if (!maze.brayers || maze.brayers.length === 0) return;
+    for (let i = 0; i < maze.brayers.length; i++) {
+      const b = maze.brayers[i];
+      const p0 = tileRect(b.c0, b.r0);
+      const p1 = tileRect(b.c1, b.r1);
+      const cur = tileRect(b.x, b.y);
+
+      // Recessed brass guide-rails & wet-ink roller sheen along the patrol gallery.
+      ctx.save();
+      ctx.fillStyle = 'rgba(26, 23, 21, 0.08)';
+      ctx.fillRect(p0.x + 4, p0.cy - 10, (p1.x + p1.w) - p0.x - 8, 20);
+
+      ctx.strokeStyle = PALETTE.brassOchreDark;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(p0.x + 5, p0.cy - 11);
+      ctx.lineTo(p1.x + p1.w - 5, p1.cy - 11);
+      ctx.moveTo(p0.x + 5, p0.cy + 11);
+      ctx.lineTo(p1.x + p1.w - 5, p1.cy + 11);
+      ctx.stroke();
+
+      // Brass rail bumper stops at both ends.
+      ctx.fillStyle = PALETTE.brassOchre;
+      ctx.strokeStyle = PALETTE.keyInk;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(p0.x + 2, p0.cy - 13, 5, 26);
+      ctx.strokeRect(p0.x + 2, p0.cy - 13, 5, 26);
+      ctx.fillRect(p1.x + p1.w - 7, p1.cy - 13, 5, 26);
+      ctx.strokeRect(p1.x + p1.w - 7, p1.cy - 13, 5, 26);
+
+      // Patrolling Ink-Brayer Roller cylinder + twin forked brass handle!
+      ctx.translate(cur.cx, cur.cy);
+
+      // Soft contact shadow.
+      ctx.fillStyle = 'rgba(26, 23, 21, 0.30)';
+      ctx.fillRect(-10, -10, 23, 24);
+
+      // Cream relief halo so the rolling Brayer pops unmistakably.
+      ctx.fillStyle = PALETTE.paperHalo;
+      ctx.fillRect(-14, -14, 28, 28);
+
+      // Heavy Lampblack ink-roller drum.
+      ctx.fillStyle = PALETTE.keyInk;
+      ctx.strokeStyle = PALETTE.keyInkDeep;
+      ctx.lineWidth = 2;
+      ctx.fillRect(-9, -12, 18, 24);
+      ctx.strokeRect(-9, -12, 18, 24);
+
+      // Wet-ink specular linocut sheen band on the roller cylinder.
+      ctx.fillStyle = PALETTE.gougeCream;
+      ctx.fillRect(-5, -10, 3, 20);
+
+      // Vermilion hazard stripe on roller axle + direction chevron showing patrol heading!
+      ctx.fillStyle = PALETTE.heroVermilion;
+      ctx.fillRect(-11, -2.5, 22, 5);
+      ctx.strokeStyle = PALETTE.keyInk;
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(-11, -2.5, 22, 5);
+
+      // Brass end caps & direction indicator arrow.
+      const dir = b.dir >= 0 ? 1 : -1;
+      ctx.fillStyle = PALETTE.brassOchre;
+      ctx.fillRect(-9, -14, 18, 3);
+      ctx.fillRect(-9, 11, 18, 3);
+
+      ctx.strokeStyle = PALETTE.heroVermilionDark;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(dir * 13, -5);
+      ctx.lineTo(dir * 18, 0);
+      ctx.lineTo(dir * 13, 5);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
   function renderLandmarksAndExitGate(ctx, maze, state) {
     // 1. START press plate.
     const st = tileRect(maze.start.c, maze.start.r);
@@ -503,22 +658,23 @@
       ctx.translate(sr.cx, sr.cy);
 
       if (seal.collected) {
+        // Neat collected Proof badge tucked at bottom-right of tile so it never clips the wall above.
         ctx.fillStyle = PALETTE.paperHalo;
         ctx.beginPath();
-        ctx.arc(0, -11, 10.5, 0, Math.PI * 2);
+        ctx.arc(8, 7, 10, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = PALETTE.brassOchre;
         ctx.strokeStyle = PALETTE.keyInk;
         ctx.lineWidth = 1.7;
         ctx.beginPath();
-        ctx.arc(0, -11, 8.8, 0, Math.PI * 2);
+        ctx.arc(8, 7, 8.4, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = PALETTE.keyInk;
-        ctx.font = '900 9px "Inter", Arial, sans-serif';
+        ctx.font = '900 8.5px "Inter", Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('✓' + seal.label, 0, -10.5);
+        ctx.fillText('✓' + seal.label, 8, 7.5);
       } else {
         ctx.scale(pulse, pulse);
         ctx.fillStyle = PALETTE.paperHalo;
@@ -666,6 +822,8 @@
     renderWallHalftoneShadows: renderWallHalftoneShadows,
     renderDeadEndWarningTicks: renderDeadEndWarningTicks,
     renderTroughsAndBridges: renderTroughsAndBridges,
+    renderQuoinTurntables: renderQuoinTurntables,
+    renderBrayerRollers: renderBrayerRollers,
     renderCarvedWalls: renderCarvedWalls,
     renderLandmarksAndExitGate: renderLandmarksAndExitGate
   };

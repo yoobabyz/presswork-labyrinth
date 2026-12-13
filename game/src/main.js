@@ -78,20 +78,22 @@
     // Exact connected path from (15,5) to Proof II (19,3) then to EXIT (21,1):
     // From (17,1)->(21,1)->(21,2)->(21,3)->(20,3)->(19,3)[Proof II!]->(20,3)->(21,3)->(21,2)->(21,1)[EXIT ★!]
     const collectProof2AndWin = toCoverPosition.concat([
+      // Collect Proof II at (19,3) -> burst through EXIT ★ at (21,1), rotating the Brass Quoin Turntable [F] along the way!
       { type: 'move', dc: 1, dr: 0 }, // 16,5
       { type: 'move', dc: 1, dr: 0 }, // 17,5
       { type: 'move', dc: 0, dr: -1 }, // 17,4
-      { type: 'move', dc: 0, dr: -1 }, // 17,3
+      { type: 'move', dc: 0, dr: -1 }, // 17,3 (passes through Brass Quoin Turntable!)
       { type: 'move', dc: 0, dr: -1 }, // 17,2
       { type: 'move', dc: 0, dr: -1 }, // 17,1
       { type: 'move', dc: 1, dr: 0 }, // 18,1
       { type: 'move', dc: 1, dr: 0 }, // 19,1
       { type: 'move', dc: 1, dr: 0 }, // 20,1
-      { type: 'move', dc: 1, dr: 0 }, // 21,1 (checks lock -> go south for Proof II)
+      { type: 'move', dc: 1, dr: 0 }, // 21,1 (checks lock -> south for Proof II)
       { type: 'move', dc: 0, dr: 1 }, // 21,2
       { type: 'move', dc: 0, dr: 1 }, // 21,3
       { type: 'move', dc: -1, dr: 0 }, // 20,3
       { type: 'move', dc: -1, dr: 0 }, // 19,3 -> COLLECT PROOF II!
+      { type: 'quoin' },               // Demonstrate [F] Quoin Key turning the Brass Turntable!
       { type: 'move', dc: 1, dr: 0 }, // 20,3
       { type: 'move', dc: 1, dr: 0 }, // 21,3
       { type: 'move', dc: 0, dr: -1 }, // 21,2
@@ -220,11 +222,14 @@
       root.LinocutMazeRenderer.renderDeadEndWarningTicks(ctx, state.maze, state.warnings, state);
       root.PressmanStampsRenderer.renderMisprintHatching(ctx, state);
       root.LinocutMazeRenderer.renderTroughsAndBridges(ctx, state.maze);
+      root.LinocutMazeRenderer.renderQuoinTurntables(ctx, state.maze);
       root.LinocutMazeRenderer.renderWallHalftoneShadows(ctx, state.maze, textures);
       root.PressmanStampsRenderer.renderVermilionTrailAndStamps(ctx, state);
       root.LinocutMazeRenderer.renderCarvedWalls(ctx, state.maze, state);
       root.PressmanStampsRenderer.renderMisprintStampPlaques(ctx, state);
+      root.LinocutMazeRenderer.renderBrayerRollers(ctx, state.maze);
       root.LinocutMazeRenderer.renderLandmarksAndExitGate(ctx, state.maze, state);
+      root.PressmanStampsRenderer.renderProofGhost(ctx, state);
       root.PressmanStampsRenderer.renderPressmanCharacter(ctx, state);
       root.PressmanStampsRenderer.renderMouseTargetReticle(ctx, state);
       root.PressmanStampsRenderer.renderParticlesAndCallouts(ctx, state);

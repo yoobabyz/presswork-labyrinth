@@ -24,7 +24,13 @@
       bestChainThisRun: 0,
       slitsUsed: 0,
       bridgesUsed: 0,
+      quoinsUsed: 0,
       recallsUsed: 0,
+      brayerSmears: 0,
+      brayerInvulnTimer: 0,
+      ghostTrack: null,
+      ghostPose: null,
+      atlasPage: 0,
       proofsCollected: 0,
       proofsTotal: 0,
       toolCharges: { knife: 2, bridge: 1, recall: 1 },
@@ -72,11 +78,28 @@
       hoveredUiId: null
     };
 
-    function isPassable(c, r) {
+    function isPassable(c, r, fromC, fromR) {
       const m = state.maze;
       if (!m || r < 0 || r >= m.rows || c < 0 || c >= m.cols) return false;
       const t = m.grid[r][c];
-      return t === TILE.FLOOR || t === TILE.SLIT_OPEN || t === TILE.LEAD_BRIDGE;
+      if (t === TILE.FLOOR || t === TILE.SLIT_OPEN || t === TILE.LEAD_BRIDGE) {
+        if (fromC !== undefined && fromR !== undefined) {
+          return root.PressMechanisms.canLeaveTurntable(m, fromC, fromR, c - fromC, r - fromR);
+        }
+        return true;
+      }
+      if (t === TILE.TURNTABLE) {
+        if (fromC !== undefined && fromR !== undefined) {
+          const dc = c - fromC;
+          const dr = r - fromR;
+          return (
+            root.PressMechanisms.canLeaveTurntable(m, fromC, fromR, dc, dr) &&
+            root.PressMechanisms.canEnterTurntable(m, c, r, dc, dr)
+          );
+        }
+        return true;
+      }
+      return false;
     }
 
     function tileCenterPx(c, r) {
@@ -145,8 +168,13 @@
     }
 
     function loadPlate(plateId, modeId, targetScreen) {
-      state.plateId = Math.max(1, Math.min(24, plateId || state.plateId || 1));
       if (modeId) state.modeId = modeId;
+      if (plateId === 0 || state.modeId === 'daily') {
+        state.plateId = 0;
+      } else {
+        state.plateId = Math.max(1, Math.min(48, plateId || state.plateId || 1));
+      }
+      state.atlasPage = state.plateId > 24 ? 1 : 0;
 
       const maze = root.MazeGenerator.generatePlateMaze(state.plateId);
       const modeSpec = root.PlatesCatalog.getModeSpec(state.modeId);
@@ -154,6 +182,8 @@
       state.warnings = root.DeadEndSense.computeDeadEndWarnings(maze);
       state.automap = root.AutomapTracker.createAutomapState(maze);
       state.mappedPercent = state.automap.computePercent();
+      state.ghostTrack = root.GhostReplay.buildParGhostTrack(maze);
+      state.ghostPose = root.GhostReplay.sampleGhostAtTime(state.ghostTrack, 0);
 
       state.elapsedSeconds = 0;
       state.deadlineSeconds = Math.round((maze.parSeconds + maze.inkSpec.deadlineBonusSec) * modeSpec.timeMult);
@@ -165,7 +195,10 @@
       state.bestChainThisRun = 0;
       state.slitsUsed = 0;
       state.bridgesUsed = 0;
+      state.quoinsUsed = 0;
       state.recallsUsed = 0;
+      state.brayerSmears = 0;
+      state.brayerInvulnTimer = 0;
 
       state.proofsCollected = 0;
       state.proofsTotal = maze.proofSeals.length;
@@ -421,20 +454,28 @@
       state.mappedPercent = 100;
       state.mousePath = [];
       state.queuedDir = null;
+      state.floatingCallouts = [];
+
+      const ghostTotal = state.ghostTrack ? state.ghostTrack.totalTime : state.maze.parSeconds;
+      const ghostDelta = state.elapsedSeconds - ghostTotal;
 
       state.lastResult = {
         plateId: state.plateId,
         plateTitle: state.maze.plateTitle + ' · ' + state.maze.plateSubtitle,
+        generatorName: state.maze.generatorName || 'BRAIDED GALLEY',
         modeName: modeSpec.name,
         elapsedSeconds: state.elapsedSeconds,
         parSeconds: state.maze.parSeconds,
         splitDelta: state.elapsedSeconds - state.maze.parSeconds,
+        ghostTotal: ghostTotal,
+        ghostDelta: ghostDelta,
         stepsCount: state.stepsCount,
         misprintsCount: state.misprintsCount,
         penaltySeconds: state.penaltySeconds,
         bestChain: state.bestChainThisRun,
         slitsUsed: state.slitsUsed,
         bridgesUsed: state.bridgesUsed,
+        quoinsUsed: state.quoinsUsed,
         score: state.score,
         seal: seal
       };
@@ -445,7 +486,10 @@
       state.cameraFocusTile = { c: state.maze.exit.c - 1.5, r: state.maze.exit.r + 1.1 };
       state.cameraZoomHoldTimer = 0.9;
       spawnParticles(state.maze.exit.c, state.maze.exit.r, 'confetti', 34);
-      showBanner('FINAL PROOF APPROVED!', seal.name + ' · ' + state.score.toLocaleString('en-US') + ' PTS', 'emerald', 2.4, 3);
+      const ghostBannerSub = ghostDelta <= 0
+        ? seal.name + ' · ' + state.score.toLocaleString('en-US') + ' PTS · BEAT GHOST BY ' + Math.abs(ghostDelta).toFixed(1) + 's'
+        : seal.name + ' · ' + state.score.toLocaleString('en-US') + ' PTS';
+      showBanner('FINAL PROOF APPROVED!', ghostBannerSub, 'emerald', 2.4, 3);
       audio.playVictory();
     }
 
@@ -456,14 +500,15 @@
 
       const nc = state.runner.c + dc;
       const nr = state.runner.r + dr;
-      if (!isPassable(nc, nr)) {
-        // Helpful contextual nudge if bumping into a sliceable wall or wet-ink trough.
+      if (!isPassable(nc, nr, state.runner.c, state.runner.r)) {
         const m = state.maze;
         if (nr >= 0 && nr < m.rows && nc >= 0 && nc < m.cols) {
           if (m.grid[nr][nc] === TILE.SCORED_WALL && state.toolCharges.knife > 0) {
             addCallout(nc, nr, 'PRESS [Q] OR CLICK TO SLIT!', '#E63218');
           } else if (m.grid[nr][nc] === TILE.INK_TROUGH && state.toolCharges.bridge > 0) {
             addCallout(nc, nr, 'PRESS [E] OR R-CLICK TO BRIDGE!', '#1A1715');
+          } else if (m.grid[nr][nc] === TILE.TURNTABLE || m.grid[state.runner.r][state.runner.c] === TILE.TURNTABLE) {
+            addCallout(nc, nr, 'PRESS [F] OR CLICK TO ROTATE QUOIN!', '#8F5F10');
           }
         }
         return false;
@@ -589,6 +634,25 @@
       return true;
     }
 
+    function useQuoinKey() {
+      if (state.screen !== 'playing' || state.victoryPendingResult) return false;
+      const count = root.PressMechanisms.rotateAllTurntables(state.maze);
+      if (count <= 0) {
+        addCallout(state.runner.c, state.runner.r, 'NO QUOIN TURNTABLES ON PLATE', '#594F46');
+        return false;
+      }
+      state.quoinsUsed++;
+      state.mousePath = [];
+      for (let i = 0; i < state.maze.turntables.length; i++) {
+        const tt = state.maze.turntables[i];
+        spawnParticles(tt.c, tt.r, 'brass', 8);
+      }
+      addCallout(state.maze.turntables[0].c, state.maze.turntables[0].r, 'QUOIN ROTATED 90°!', '#8F5F10');
+      showBanner('QUOIN KEY TURNED!', count + ' BRASS TURNTABLE' + (count > 1 ? 'S' : '') + ' SHIFTED 90°', 'brass', 1.25, 1);
+      audio.playQuoinRatchet();
+      return true;
+    }
+
     function useStampRecall() {
       if (state.screen !== 'playing' || state.victoryPendingResult) return false;
       if (state.toolCharges.recall <= 0) {
@@ -657,6 +721,10 @@
       }
       if (tile === TILE.INK_TROUGH && dist === 1) {
         useLeadBridge({ c: c, r: r });
+        return;
+      }
+      if (tile === TILE.TURNTABLE) {
+        useQuoinKey();
         return;
       }
 
@@ -740,13 +808,47 @@
         return;
       }
 
-      // Advance live run timer once the player has taken their first step (or immediately while running).
+      // Advance live run timer, mechanical Brayer Rollers, Turntable rotation, and Ghost Proof replay!
+      root.PressMechanisms.updateMechanisms(state.maze, dt);
+      if (state.brayerInvulnTimer > 0) {
+        state.brayerInvulnTimer = Math.max(0, state.brayerInvulnTimer - dt);
+      }
       if (state.stepsCount > 0 || state.runner.moving) {
         state.elapsedSeconds += dt;
+        state.ghostPose = root.GhostReplay.sampleGhostAtTime(state.ghostTrack, state.elapsedSeconds);
         if (state.elapsedSeconds >= state.deadlineSeconds) {
           state.elapsedSeconds = state.deadlineSeconds;
           triggerLose('PRESS DEADLINE EXPIRED (' + state.deadlineSeconds + 's)');
           return;
+        }
+      }
+
+      // Check collision with patrolling Woodblock Ink-Brayer Roller!
+      if (state.brayerInvulnTimer <= 0 && state.stepsCount > 0) {
+        const hitBrayer = root.PressMechanisms.checkBrayerCollision(state.maze, state.runner.x, state.runner.y);
+        if (hitBrayer) {
+          state.brayerInvulnTimer = 1.25;
+          state.brayerSmears++;
+          state.misprintsCount++;
+          const pen = Math.max(6, state.maze.inkSpec.misprintPenaltySec - 2);
+          state.penaltySeconds += pen;
+          state.elapsedSeconds += pen;
+          state.chainCount = 0;
+          state.shakeTimer = 0.24;
+          state.shakeMagnitude = 5.5;
+          spawnParticles(state.runner.c, state.runner.r, 'misprint', 14);
+          addCallout(state.runner.c, state.runner.r, 'BRAYER SMEAR +' + pen + 's!', '#8F241B');
+          showBanner('BRAYER INK SMEAR!', '+' + pen + 's MISPRINT TAX · STAMP CHAIN RESET', 'misprint', 1.7, 2);
+          audio.playBrayerSmear();
+          const modeSpec = root.PlatesCatalog.getModeSpec(state.modeId);
+          if (modeSpec.zeroMisprintFail) {
+            triggerLose('ZERO-MISPRINT BROKEN BY BRAYER ROLLER');
+            return;
+          }
+          if (state.elapsedSeconds >= state.deadlineSeconds) {
+            triggerLose('PRESS DEADLINE EXPIRED AFTER BRAYER SMEAR');
+            return;
+          }
         }
       }
 
@@ -816,6 +918,9 @@
         } else if (cmd.type === 'bridge') {
           useLeadBridge(cmd.tile || null);
           step(1 / 60);
+        } else if (cmd.type === 'quoin') {
+          useQuoinKey();
+          step(1 / 60);
         } else if (cmd.type === 'recall') {
           useStampRecall();
           step(1 / 60);
@@ -835,6 +940,7 @@
       queueDirection: queueDirection,
       usePaperKnife: usePaperKnife,
       useLeadBridge: useLeadBridge,
+      useQuoinKey: useQuoinKey,
       useStampRecall: useStampRecall,
       commandMouseTileClick: commandMouseTileClick,
       runDeterministicScript: runDeterministicScript,

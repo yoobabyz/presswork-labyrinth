@@ -1,4 +1,4 @@
-// Renders sheet registration marks, Top Colophon Timer/Counter Bar, Filling Galley Automap, Stamp Chain box, clickable Tools, and Footer.
+// Renders sheet registration marks, Top Colophon Bar, Filling Galley Automap, Stamp Chain box, 4-Tool dock, and Controls Footer.
 (function (root) {
   'use strict';
 
@@ -50,10 +50,10 @@
       ctx.stroke();
     }
 
-    const swatches = [PALETTE.keyInk, PALETTE.heroVermilion, PALETTE.exitVerdigris, PALETTE.brassOchre];
+    const swatches = [PALETTE.keyInk, PALETTE.heroVermilion, PALETTE.exitVerdigris, PALETTE.brassOchre, PALETTE.ghostSlate];
     for (let i = 0; i < swatches.length; i++) {
       ctx.fillStyle = swatches[i];
-      ctx.fillRect(1188 + i * 16, 3, 12, 5);
+      ctx.fillRect(1172 + i * 16, 3, 12, 5);
     }
   }
 
@@ -73,7 +73,6 @@
     const totals = progressStore.getTotals();
     drawLetterpressCard(ctx, b, textures);
 
-    // Clickable brand / Atlas toggle on far left.
     ctx.fillStyle = state.hoveredUiId === 'hud-atlas' ? PALETTE.woodUmber : PALETTE.keyInk;
     ctx.fillRect(b.x, b.y, 164, b.h);
     uiButtons.push({
@@ -95,7 +94,7 @@
 
     ctx.fillStyle = PALETTE.brassOchre;
     ctx.font = '800 10px "Inter", Arial, sans-serif';
-    ctx.fillText('24-PLATE ATLAS [TAB]', b.x + 12, b.y + 31);
+    ctx.fillText('48-PLATE ATLAS [TAB]', b.x + 12, b.y + 31);
 
     function drawMetricCell(x, w, label, mainText, subText, accentColor) {
       ctx.strokeStyle = PALETTE.keyInk;
@@ -106,18 +105,18 @@
       ctx.stroke();
 
       ctx.fillStyle = PALETTE.mutedInk;
-      ctx.font = '800 10.5px "Inter", Arial, sans-serif';
+      ctx.font = '800 10px "Inter", Arial, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(label, x + 11, b.y + 6);
+      ctx.fillText(label, x + 10, b.y + 6);
 
       ctx.fillStyle = accentColor || PALETTE.keyInk;
       ctx.font = '900 19.5px "Inter", "Helvetica Neue", Arial, sans-serif';
-      ctx.fillText(mainText, x + 11, b.y + 20);
+      ctx.fillText(mainText, x + 10, b.y + 20);
 
       if (subText) {
         ctx.fillStyle = PALETTE.mutedInk;
-        ctx.font = '700 11px "Inter", Arial, sans-serif';
+        ctx.font = '700 10.8px "Inter", Arial, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(subText, x + w - 9, b.y + 25);
       }
@@ -127,7 +126,7 @@
     const timeLeft = Math.max(0, state.deadlineSeconds - state.elapsedSeconds);
     const urgentClock = timeLeft <= 15;
 
-    drawMetricCell(b.x + 164, 200, maze.editionName, maze.plateTitle, maze.inkSpec.shortName, PALETTE.keyInk);
+    drawMetricCell(b.x + 164, 200, (maze.generatorName || 'GALLEY') + ' · ' + maze.plateSubtitle, maze.plateTitle, maze.inkSpec.shortName, PALETTE.keyInk);
     drawMetricCell(
       b.x + 364,
       206,
@@ -161,7 +160,6 @@
       PALETTE.keyInk
     );
 
-    // Far-right real content strip + clickable mute button (generous right padding).
     const rx = b.x + 1058;
     ctx.strokeStyle = PALETTE.keyInk;
     ctx.lineWidth = 1.4;
@@ -174,10 +172,10 @@
     ctx.font = '800 9.8px "Inter", Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('24 PLATES · 4 EDITIONS · 3 MODES', rx + 8, b.y + 10);
+    ctx.fillText('48 PLATES · 4 GENS · 4 MODES', rx + 8, b.y + 10);
     ctx.fillStyle = PALETTE.mutedInk;
     ctx.font = '700 9.8px "Inter", Arial, sans-serif';
-    ctx.fillText(totals.sealsEarned + '/72 SEALS · 3 TOOLS · [M] ' + (audio.isMuted() ? 'OFF' : 'ON'), rx + 8, b.y + 28);
+    ctx.fillText(totals.sealsEarned + '/144 SEALS · 4 TOOLS · [M] ' + (audio.isMuted() ? 'OFF' : 'ON'), rx + 8, b.y + 28);
 
     uiButtons.push({
       id: 'hud-mute',
@@ -198,38 +196,38 @@
     drawLetterpressCard(ctx, box, textures);
 
     ctx.fillStyle = PALETTE.keyInk;
-    ctx.fillRect(box.x, box.y, box.w, 32);
+    ctx.fillRect(box.x, box.y, box.w, 30);
 
     ctx.fillStyle = PALETTE.paperHalo;
-    ctx.font = '900 14px "Inter", "Helvetica Neue", Arial, sans-serif';
+    ctx.font = '900 13.5px "Inter", "Helvetica Neue", Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('GALLEY MAP', box.x + 12, box.y + 16);
+    ctx.fillText('GALLEY MAP', box.x + 12, box.y + 15);
 
     ctx.fillStyle = PALETTE.heroVermilion;
-    ctx.fillRect(box.x + box.w - 98, box.y + 6, 88, 20);
+    ctx.fillRect(box.x + box.w - 98, box.y + 5, 88, 20);
     ctx.fillStyle = PALETTE.paperHalo;
-    ctx.font = '900 12px "Inter", Arial, sans-serif';
+    ctx.font = '900 11.5px "Inter", Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(state.mappedPercent + '% INKED', box.x + box.w - 54, box.y + 16.5);
+    ctx.fillText(state.mappedPercent + '% INKED', box.x + box.w - 54, box.y + 15.5);
 
     const barX = box.x + 12;
-    const barY = box.y + 38;
+    const barY = box.y + 35;
     const barW = box.w - 24;
     ctx.fillStyle = PALETTE.buffStockDark;
-    ctx.fillRect(barX, barY, barW, 6);
+    ctx.fillRect(barX, barY, barW, 5);
     ctx.fillStyle = PALETTE.exitVerdigris;
-    ctx.fillRect(barX, barY, Math.round((barW * state.mappedPercent) / 100), 6);
+    ctx.fillRect(barX, barY, Math.round((barW * state.mappedPercent) / 100), 5);
     ctx.strokeStyle = PALETTE.keyInk;
     ctx.lineWidth = 1;
-    ctx.strokeRect(barX, barY, barW, 6);
+    ctx.strokeRect(barX, barY, barW, 5);
 
     const cellW = 11.5;
-    const cellH = 10.6;
+    const cellH = 10.0;
     const mapW = maze.cols * cellW;
     const mapH = maze.rows * cellH;
     const mx0 = Math.round(box.x + (box.w - mapW) * 0.5);
-    const my0 = box.y + 51;
+    const my0 = box.y + 46;
 
     ctx.save();
     ctx.beginPath();
@@ -258,7 +256,7 @@
         if (t === TILE.WALL) {
           ctx.fillStyle = PALETTE.keyInk;
           ctx.fillRect(cx, cy, cellW + 0.4, cellH + 0.4);
-        } else if (t === TILE.SCORED_WALL) {
+        } else if (t === TILE.SCORED_WALL || t === TILE.TURNTABLE) {
           ctx.fillStyle = PALETTE.brassOchre;
           ctx.fillRect(cx, cy, cellW, cellH);
         } else {
@@ -270,13 +268,12 @@
 
     if (state.mappedPercent < 92) {
       ctx.fillStyle = 'rgba(26, 23, 21, 0.68)';
-      ctx.font = '800 10px "Inter", Arial, sans-serif';
+      ctx.font = '800 9.5px "Inter", Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('? UNINKED', mx0 + 18.6 * cellW, my0 + 11.4 * cellH);
     }
 
-    // Misprint X marks on automap.
     for (let z = 0; z < state.misprintZones.length; z++) {
       const mc = state.misprintZones[z].stampCenter;
       const mpx = mx0 + (mc.c + 0.5) * cellW;
@@ -291,10 +288,9 @@
       ctx.stroke();
     }
 
-    // Vermilion trail on automap.
     if (state.trail.length > 1) {
       ctx.strokeStyle = PALETTE.heroVermilion;
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.4;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.beginPath();
@@ -308,7 +304,16 @@
       ctx.stroke();
     }
 
-    // Uncollected Brass Proof Seals pinged as gold dots on map.
+    // Ghost dot on Galley Map when racing!
+    if (state.ghostPose && state.stepsCount > 0) {
+      const gx = mx0 + (state.ghostPose.x + 0.5) * cellW;
+      const gy = my0 + (state.ghostPose.y + 0.5) * cellH;
+      ctx.fillStyle = PALETTE.ghostSlate;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     for (let i = 0; i < maze.proofSeals.length; i++) {
       const s = maze.proofSeals[i];
       if (s.collected) continue;
@@ -318,12 +323,11 @@
       ctx.strokeStyle = PALETTE.keyInk;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(sx, sy, 3.6, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
 
-    // Beaconed EXIT star in northeast corner of Galley Map.
     const exX = mx0 + (maze.exit.c + 0.5) * cellW;
     const exY = my0 + (maze.exit.r + 0.5) * cellH;
     const runX = mx0 + (state.runner.x + 0.5) * cellW;
@@ -341,25 +345,25 @@
 
     ctx.fillStyle = PALETTE.paperHalo;
     ctx.beginPath();
-    ctx.arc(exX, exY, 6.5, 0, Math.PI * 2);
+    ctx.arc(exX, exY, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = PALETTE.exitVerdigris;
     ctx.strokeStyle = PALETTE.keyInk;
     ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(exX, exY, 5.2, 0, Math.PI * 2);
+    ctx.arc(exX, exY, 4.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = PALETTE.paperHalo;
     ctx.beginPath();
-    ctx.arc(runX, runY, 5.5, 0, Math.PI * 2);
+    ctx.arc(runX, runY, 5.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = PALETTE.heroVermilion;
     ctx.strokeStyle = PALETTE.keyInk;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(runX, runY, 4.2, 0, Math.PI * 2);
+    ctx.arc(runX, runY, 4.0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
@@ -369,18 +373,20 @@
     ctx.lineWidth = 1.8;
     ctx.strokeRect(mx0, my0, mapW, mapH);
 
-    const ly = box.y + box.h - 17;
-    ctx.font = '800 11px "Inter", Arial, sans-serif';
+    const ly = box.y + box.h - 16;
+    ctx.font = '800 10.5px "Inter", Arial, sans-serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillStyle = PALETTE.heroVermilion;
     ctx.fillText('● YOU', box.x + 12, ly);
     ctx.fillStyle = PALETTE.exitVerdigrisDark;
-    ctx.fillText('● EXIT', box.x + 68, ly);
+    ctx.fillText('● EXIT', box.x + 62, ly);
+    ctx.fillStyle = PALETTE.ghostSlate;
+    ctx.fillText('● GHOST', box.x + 114, ly);
     ctx.fillStyle = PALETTE.misprintCarmine;
-    ctx.fillText('✕ MISPRINT', box.x + 124, ly);
+    ctx.fillText('✕ TAX', box.x + 178, ly);
     ctx.fillStyle = PALETTE.mutedInk;
-    ctx.fillText('▨ UNINKED', box.x + 210, ly);
+    ctx.fillText('▨ FOG', box.x + 228, ly);
   }
 
   function renderStampChainBox(ctx, sim, textures) {
@@ -389,23 +395,23 @@
     drawLetterpressCard(ctx, box, textures);
 
     ctx.fillStyle = PALETTE.keyInk;
-    ctx.fillRect(box.x, box.y, box.w, 30);
+    ctx.fillRect(box.x, box.y, box.w, 28);
 
     ctx.fillStyle = PALETTE.paperHalo;
-    ctx.font = '900 13.5px "Inter", Arial, sans-serif';
+    ctx.font = '900 13px "Inter", Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('EXPRESS STAMP CHAIN', box.x + 12, box.y + 15.5);
+    ctx.fillText('EXPRESS STAMP CHAIN', box.x + 12, box.y + 14.5);
 
     const bonusNow = state.chainCount > 0 ? Math.round(100 * state.chainCount * state.maze.inkSpec.scoreMult) : 0;
     ctx.fillStyle = state.chainCount > 0 ? PALETTE.heroVermilion : PALETTE.woodUmber;
-    ctx.fillRect(box.x + box.w - 88, box.y + 5, 78, 20);
+    ctx.fillRect(box.x + box.w - 86, box.y + 4, 76, 20);
     ctx.fillStyle = PALETTE.paperHalo;
-    ctx.font = '900 11.5px "Inter", Arial, sans-serif';
+    ctx.font = '900 11px "Inter", Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('×' + state.chainCount + ' +' + bonusNow, box.x + box.w - 49, box.y + 15.5);
+    ctx.fillText('×' + state.chainCount + ' +' + bonusNow, box.x + box.w - 48, box.y + 14.5);
 
-    const pipY = box.y + 56;
+    const pipY = box.y + 52;
     for (let i = 1; i <= state.maxChain; i++) {
       const px = box.x + 34 + (i - 1) * 56;
       const active = i <= state.chainCount;
@@ -414,19 +420,19 @@
       ctx.translate(px, pipY);
       ctx.fillStyle = active ? PALETTE.heroVermilion : PALETTE.buffStock;
       ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = PALETTE.keyInk;
       ctx.lineWidth = active ? 2.2 : 1.5;
       if (!active) ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.fillStyle = active ? PALETTE.paperHalo : PALETTE.mutedInk;
-      ctx.font = '900 14px "Inter", Arial, sans-serif';
+      ctx.font = '900 13.5px "Inter", Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(i), 0, 0.5);
@@ -436,15 +442,15 @@
     const pen = state.maze.inkSpec.misprintPenaltySec;
     const rules = [
       { color: PALETTE.heroVermilionDark, text: '• Clean turn stamps +1× pace & score' },
-      { color: PALETTE.misprintCarmine, text: '• Dead end slams MISPRINT (+' + pen + 's tax)' },
+      { color: PALETTE.misprintCarmine, text: '• Dead end / Brayer = MISPRINT (+' + pen + 's)' },
       { color: PALETTE.brassOchreDark, text: '• »× Ticks warn cul-de-sac 3 tiles ahead' }
     ];
-    ctx.font = '700 13px "Inter", "Helvetica Neue", Arial, sans-serif';
+    ctx.font = '700 12.5px "Inter", "Helvetica Neue", Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     for (let i = 0; i < rules.length; i++) {
       ctx.fillStyle = rules[i].color;
-      ctx.fillText(rules[i].text, box.x + 12, box.y + 92 + i * 21);
+      ctx.fillText(rules[i].text, box.x + 12, box.y + 85 + i * 19);
     }
   }
 
@@ -454,79 +460,83 @@
     drawLetterpressCard(ctx, box, textures);
 
     ctx.fillStyle = PALETTE.keyInk;
-    ctx.fillRect(box.x, box.y, box.w, 30);
+    ctx.fillRect(box.x, box.y, box.w, 28);
 
     ctx.fillStyle = PALETTE.paperHalo;
-    ctx.font = '900 13.5px "Inter", Arial, sans-serif';
+    ctx.font = '900 13px "Inter", Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('ROUTE TOOLS', box.x + 12, box.y + 15.5);
+    ctx.fillText('4 ROUTE TOOLS', box.x + 12, box.y + 14.5);
 
     const unlocked = state.proofsCollected >= state.proofsTotal;
     ctx.fillStyle = unlocked ? PALETTE.exitVerdigris : PALETTE.brassOchreDark;
-    ctx.fillRect(box.x + box.w - 118, box.y + 5, 108, 20);
+    ctx.fillRect(box.x + box.w - 114, box.y + 4, 104, 20);
     ctx.fillStyle = PALETTE.paperHalo;
-    ctx.font = '900 11.5px "Inter", Arial, sans-serif';
+    ctx.font = '900 11px "Inter", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(
       unlocked ? 'PROOFS ' + state.proofsCollected + '/' + state.proofsTotal + ' ✓' : 'PROOFS ' + state.proofsCollected + '/' + state.proofsTotal,
-      box.x + box.w - 64,
-      box.y + 15.5
+      box.x + box.w - 62,
+      box.y + 14.5
     );
 
     const toolActions = {
       knife: function () { sim.usePaperKnife(null); },
       bridge: function () { sim.useLeadBridge(null); },
+      quoin: function () { sim.useQuoinKey(); },
       recall: function () { sim.useStampRecall(); }
     };
 
     for (let i = 0; i < ROUTE_TOOLS.length; i++) {
       const tool = ROUTE_TOOLS[i];
-      const ry = box.y + 36 + i * 38;
-      const charges = state.toolCharges[tool.id];
+      const ry = box.y + 34 + i * 36.5;
+      const charges = tool.infinite ? '∞' : '×' + state.toolCharges[tool.id];
+      const hasCharge = tool.infinite || state.toolCharges[tool.id] > 0;
       const btnId = 'tool-' + tool.id;
       const hovered = state.hoveredUiId === btnId;
 
       ctx.fillStyle = hovered
         ? 'rgba(230, 50, 24, 0.18)'
-        : i === 0 && charges > 0
+        : i === 0 && hasCharge
           ? 'rgba(230, 50, 24, 0.09)'
-          : 'rgba(223, 209, 188, 0.45)';
-      ctx.fillRect(box.x + 8, ry, box.w - 16, 33);
+          : i === 2
+            ? 'rgba(212, 149, 42, 0.14)'
+            : 'rgba(223, 209, 188, 0.45)';
+      ctx.fillRect(box.x + 8, ry, box.w - 16, 32);
       ctx.strokeStyle = hovered ? PALETTE.heroVermilion : 'rgba(26, 23, 21, 0.35)';
       ctx.lineWidth = hovered ? 1.8 : 1;
-      ctx.strokeRect(box.x + 8, ry, box.w - 16, 33);
+      ctx.strokeRect(box.x + 8, ry, box.w - 16, 32);
 
       uiButtons.push({
         id: btnId,
         x: box.x + 8,
         y: ry,
         w: box.w - 16,
-        h: 33,
+        h: 32,
         onClick: toolActions[tool.id]
       });
 
       ctx.fillStyle = PALETTE.keyInk;
-      ctx.fillRect(box.x + 12, ry + 5, 76, 23);
-      ctx.fillStyle = PALETTE.paperHalo;
-      ctx.font = '800 11px "Inter", Arial, sans-serif';
+      ctx.fillRect(box.x + 12, ry + 5, 72, 22);
+      ctx.fillStyle = tool.id === 'quoin' ? PALETTE.brassOchre : PALETTE.paperHalo;
+      ctx.font = '800 10.5px "Inter", Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(tool.key, box.x + 50, ry + 16.5);
+      ctx.fillText(tool.key, box.x + 48, ry + 16);
 
-      ctx.fillStyle = charges > 0 ? PALETTE.keyInk : PALETTE.mutedInk;
-      ctx.font = '800 13px "Inter", Arial, sans-serif';
+      ctx.fillStyle = hasCharge ? PALETTE.keyInk : PALETTE.mutedInk;
+      ctx.font = '800 12.5px "Inter", Arial, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(tool.name, box.x + 95, ry + 10.5);
+      ctx.fillText(tool.name, box.x + 90, ry + 10.5);
 
       ctx.fillStyle = PALETTE.mutedInk;
-      ctx.font = '600 11px "Inter", Arial, sans-serif';
-      ctx.fillText(tool.action, box.x + 95, ry + 24.5);
+      ctx.font = '600 10.5px "Inter", Arial, sans-serif';
+      ctx.fillText(tool.action, box.x + 90, ry + 23.5);
 
-      ctx.fillStyle = charges > 0 ? (i === 0 ? PALETTE.heroVermilion : PALETTE.keyInk) : PALETTE.mutedInk;
+      ctx.fillStyle = !hasCharge ? PALETTE.mutedInk : i === 0 ? PALETTE.heroVermilion : i === 2 ? PALETTE.brassOchreDark : PALETTE.keyInk;
       ctx.font = '900 13px "Inter", Arial, sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText('×' + charges, box.x + box.w - 15, ry + 16.5);
+      ctx.fillText(charges, box.x + box.w - 14, ry + 16);
     }
   }
 
@@ -537,43 +547,44 @@
 
     const unlocked = state.proofsCollected >= state.proofsTotal;
     ctx.fillStyle = unlocked ? PALETTE.exitVerdigris : PALETTE.exitVerdigrisDark;
-    ctx.fillRect(b.x, b.y, 338, b.h);
+    ctx.fillRect(b.x, b.y, 310, b.h);
 
     ctx.fillStyle = PALETTE.paperHalo;
-    ctx.font = '900 16px "Inter", "Helvetica Neue", Arial, sans-serif';
+    ctx.font = '900 15.5px "Inter", "Helvetica Neue", Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const goalText = unlocked
       ? 'EXIT UNLOCKED → Reach EXIT ★!'
       : 'GOAL: ' + state.proofsTotal + ' Proofs → Reach EXIT ★';
-    ctx.fillText(goalText, b.x + 14, b.y + b.h * 0.5);
+    ctx.fillText(goalText, b.x + 13, b.y + b.h * 0.5);
 
     const items = [
       { key: 'WASD / Arrows', action: 'Run' },
-      { key: 'Click / Q', action: 'Slit Wall' },
+      { key: 'Click / Q', action: 'Slit' },
       { key: 'R-Click / E', action: 'Bridge' },
+      { key: 'F', action: 'Quoin' },
       { key: 'SPACE', action: 'Recall' },
       { key: 'R', action: 'Restart', id: 'btn-restart', onClick: function () { sim.loadPlate(state.plateId, state.modeId, 'playing'); } }
     ];
 
-    let cursorX = b.x + 350;
+    let cursorX = b.x + 322;
     const cy = b.y + b.h * 0.5;
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
-      ctx.font = '800 14px "Inter", Arial, sans-serif';
-      const kw = Math.ceil(ctx.measureText(it.key).width) + 14;
+      ctx.font = '800 13.5px "Inter", Arial, sans-serif';
+      const kw = Math.ceil(ctx.measureText(it.key).width) + 12;
       const startX = cursorX;
 
       ctx.fillStyle = PALETTE.keyInk;
       ctx.fillRect(cursorX, cy - 13, kw, 26);
-      ctx.fillStyle = PALETTE.paperHalo;
+      ctx.fillStyle = it.key === 'F' ? PALETTE.brassOchre : PALETTE.paperHalo;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(it.key, cursorX + kw * 0.5, cy + 0.5);
 
-      cursorX += kw + 7;
+      cursorX += kw + 6;
       ctx.fillStyle = PALETTE.keyInk;
-      ctx.font = '700 16px "Inter", "Helvetica Neue", Arial, sans-serif';
+      ctx.font = '700 15px "Inter", "Helvetica Neue", Arial, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(it.action, cursorX, cy + 0.5);
       const actW = Math.ceil(ctx.measureText(it.action).width);
@@ -583,12 +594,12 @@
           id: it.id,
           x: startX - 4,
           y: b.y + 4,
-          w: kw + 7 + actW + 8,
+          w: kw + 6 + actW + 8,
           h: b.h - 8,
           onClick: it.onClick
         });
       }
-      cursorX += actW + 17;
+      cursorX += actW + 14;
     }
   }
 

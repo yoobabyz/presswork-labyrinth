@@ -74,8 +74,8 @@
         if (st.screen === 'start') {
           st.screen = 'playing';
         } else if (st.screen === 'won') {
-          const nextPlate = st.plateId < 24 ? st.plateId + 1 : 1;
-          sim.loadPlate(nextPlate, st.modeId, 'playing');
+          const nextPlate = st.plateId > 0 && st.plateId < 48 ? st.plateId + 1 : 1;
+          sim.loadPlate(nextPlate, st.modeId === 'daily' ? 'campaign' : st.modeId, 'playing');
         } else if (st.screen === 'lost') {
           sim.loadPlate(st.plateId, st.modeId, 'playing');
         } else if (st.screen === 'atlas') {
@@ -101,6 +101,12 @@
       if (code === 'KeyE') {
         ev.preventDefault();
         sim.useLeadBridge(st.hoverTile);
+        return;
+      }
+
+      if (code === 'KeyF') {
+        ev.preventDefault();
+        sim.useQuoinKey();
         return;
       }
 

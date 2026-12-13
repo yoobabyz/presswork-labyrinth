@@ -5,12 +5,13 @@
   const { TILE } = root.PressworkConfig;
 
   function isPassableForSense(tile) {
-    // Troughs can be bridged with [E] Lead Bridge, so they are route corridors rather than blind walls.
+    // Troughs (bridgeable) and Turntables (rotatable via [F]) are route corridors, not blind walls.
     return (
       tile === TILE.FLOOR ||
       tile === TILE.SLIT_OPEN ||
       tile === TILE.LEAD_BRIDGE ||
-      tile === TILE.INK_TROUGH
+      tile === TILE.INK_TROUGH ||
+      tile === TILE.TURNTABLE
     );
   }
 

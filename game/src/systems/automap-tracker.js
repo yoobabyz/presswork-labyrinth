@@ -92,7 +92,12 @@
     const cols = maze.cols;
     if (goalC < 1 || goalC >= cols - 1 || goalR < 1 || goalR >= rows - 1) return [];
     const targetTile = maze.grid[goalR][goalC];
-    if (targetTile !== TILE.FLOOR && targetTile !== TILE.SLIT_OPEN && targetTile !== TILE.LEAD_BRIDGE) {
+    if (
+      targetTile !== TILE.FLOOR &&
+      targetTile !== TILE.SLIT_OPEN &&
+      targetTile !== TILE.LEAD_BRIDGE &&
+      targetTile !== TILE.TURNTABLE
+    ) {
       return [];
     }
 
@@ -119,7 +124,13 @@
         if (prev[nk] !== undefined) continue;
         if (nr < 1 || nr >= rows - 1 || nc < 1 || nc >= cols - 1) continue;
         const tile = maze.grid[nr][nc];
-        if (tile === TILE.FLOOR || tile === TILE.SLIT_OPEN || tile === TILE.LEAD_BRIDGE) {
+        const passable =
+          tile === TILE.FLOOR ||
+          tile === TILE.SLIT_OPEN ||
+          tile === TILE.LEAD_BRIDGE ||
+          (tile === TILE.TURNTABLE && root.PressMechanisms.canEnterTurntable(maze, nc, nr, dirs[i].dc, dirs[i].dr));
+        const canLeave = root.PressMechanisms.canLeaveTurntable(maze, cur.c, cur.r, dirs[i].dc, dirs[i].dr);
+        if (passable && canLeave) {
           prev[nk] = cur;
           q.push({ c: nc, r: nr });
         }

@@ -1,4 +1,4 @@
-// Palette, 1280x720 Swiss letterpress frame geometry, tool definitions, and 24-plate edition catalog.
+// Palette, 1280x720 Swiss letterpress frame geometry, 4 route tool definitions, and 48-plate edition summary.
 (function (root) {
   'use strict';
 
@@ -24,6 +24,8 @@
     exitMintTint: '#D3EFE6',
     brassOchre: '#D4952A',
     brassOchreDark: '#8F5F10',
+    ghostSlate: '#355E74',
+    ghostSlateLight: 'rgba(53, 94, 116, 0.24)',
     mutedInk: '#594F46'
   };
 
@@ -36,9 +38,9 @@
     sidebar: {
       x: 966,
       w: 296,
-      mapBox: { x: 966, y: 72, w: 296, h: 246 },
-      chainBox: { x: 966, y: 328, w: 296, h: 160 },
-      toolsBox: { x: 966, y: 498, w: 296, h: 154 }
+      mapBox: { x: 966, y: 72, w: 296, h: 232 },
+      chainBox: { x: 966, y: 312, w: 296, h: 146 },
+      toolsBox: { x: 966, y: 466, w: 296, h: 186 }
     },
     bottomBar: { x: 18, y: 660, w: 1244, h: 48 }
   };
@@ -49,26 +51,24 @@
     SCORED_WALL: 2,
     SLIT_OPEN: 3,
     INK_TROUGH: 4,
-    LEAD_BRIDGE: 5
+    LEAD_BRIDGE: 5,
+    TURNTABLE: 6
   };
 
   const ROUTE_TOOLS = [
-    { id: 'knife', key: 'Q / L-Click', name: 'Paper-Knife', action: 'Slit scored wall shortcut', maxCharges: 3 },
-    { id: 'bridge', key: 'E / R-Click', name: 'Lead Bridge', action: 'Span wet-ink trough', maxCharges: 2 },
-    { id: 'recall', key: 'SPACE', name: 'Stamp Recall', action: 'Snap back to last stamp', maxCharges: 1 }
+    { id: 'knife', key: 'Q / Click', name: 'Paper-Knife', action: 'Slit scored CUT wall', maxCharges: 4 },
+    { id: 'bridge', key: 'E / R-Clk', name: 'Lead Bridge', action: 'Span wet-ink trough', maxCharges: 3 },
+    { id: 'quoin', key: 'F / Click', name: 'Quoin Key', action: 'Rotate brass turntables 90°', infinite: true },
+    { id: 'recall', key: 'SPACE', name: 'Stamp Recall', action: 'Warp to last Turn-Stamp', maxCharges: 2 }
   ];
 
   const EDITION_CATALOG = {
-    totalPlates: 24,
-    editions: [
-      { id: 1, name: 'I · Broadsheet Folio', plates: 6, mechanic: 'Braided Galleries' },
-      { id: 2, name: 'II · Scored Galley', plates: 6, mechanic: 'Paper-Knife Partitions & Troughs' },
-      { id: 3, name: 'III · Turntable Chase', plates: 6, mechanic: 'Rotating Quoin Locks' },
-      { id: 4, name: 'IV · Master Quarto', plates: 6, mechanic: 'Fast-Dry Misprint Rush' }
-    ],
-    inkConditions: ['Crisp Proof', 'Wet Ink', 'Heavy Impression', 'Fast-Dry Rush'],
-    playModes: ['Edition Campaign', 'Speed Proof', 'Zero-Misprint Trial'],
-    totalSeals: 72
+    totalPlates: 48,
+    totalEditions: 4,
+    totalGenerators: 4,
+    totalTools: 4,
+    totalModes: 4,
+    totalSeals: 144
   };
 
   root.PressworkConfig = {

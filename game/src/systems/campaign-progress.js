@@ -66,8 +66,8 @@
       return {
         platesCleared: platesCleared,
         sealsEarned: sealsEarned,
-        totalPlates: 24,
-        totalSeals: 72
+        totalPlates: 48,
+        totalSeals: 144
       };
     }
 

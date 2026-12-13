@@ -94,6 +94,16 @@
         playTone(260, 140, 0.11, 'square', 0.055);
         playTone(520, 480, 0.08, 'triangle', 0.045);
       },
+      playQuoinRatchet: function () {
+        playTone(420, 310, 0.055, 'square', 0.045);
+        setTimeout(function () {
+          playTone(540, 410, 0.07, 'square', 0.05);
+        }, 48);
+      },
+      playBrayerSmear: function () {
+        playTone(130, 52, 0.2, 'sawtooth', 0.085);
+        playNoiseBurst(0.11, 750, 0.09);
+      },
       playRecall: function () {
         playTone(280, 620, 0.14, 'sine', 0.065);
       },

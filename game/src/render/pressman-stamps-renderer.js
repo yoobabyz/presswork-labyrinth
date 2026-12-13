@@ -160,6 +160,57 @@
     }
   }
 
+  function renderProofGhost(ctx, state) {
+    const gp = state.ghostPose;
+    if (!gp || state.stepsCount === 0 || state.victoryPendingResult) return;
+    // Hide ghost if directly overlapping the Pressman so the hero stays crystal clear.
+    if (Math.hypot(gp.x - state.runner.x, gp.y - state.runner.y) < 0.75) return;
+
+    const tr = tileRect(gp.x, gp.y);
+    ctx.save();
+    ctx.translate(tr.cx, tr.cy);
+    ctx.globalAlpha = 0.72;
+
+    // Pale dashed Slate-Blue Proof Transfer Ghost silhouette.
+    ctx.fillStyle = PALETTE.paperHalo;
+    ctx.beginPath();
+    ctx.arc(0, -1, 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = PALETTE.ghostSlate;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 2]);
+    ctx.beginPath();
+    ctx.arc(0, -1, 13.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Stylized translucent Pressman torso & printer's cap in Slate-Blue offset proof ink.
+    ctx.fillStyle = PALETTE.ghostSlate;
+    ctx.beginPath();
+    ctx.moveTo(-5, -5);
+    ctx.lineTo(5, -5);
+    ctx.lineTo(7, 7);
+    ctx.lineTo(-6, 7);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, -9, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Compact 'GHOST' tag above silhouette.
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = PALETTE.ghostSlate;
+    ctx.fillRect(-20, -28, 40, 12);
+    ctx.fillStyle = PALETTE.paperHalo;
+    ctx.font = '800 8.5px "Inter", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('GHOST', 0, -21.5);
+    ctx.restore();
+  }
+
   function renderPressmanCharacter(ctx, state) {
     const r = state.runner;
     const tr = tileRect(r.x, r.y);
@@ -283,12 +334,13 @@
 
     ctx.restore();
 
-    // Upright 'YOU · ×N' badge above Pressman.
+    // Upright 'YOU · ×N' badge (tucked neatly below boots when inside EXIT so EXIT ★ pediment stays 100% unobstructed!).
+    const atExit = state.maze && r.c === state.maze.exit.c && r.r === state.maze.exit.r;
     const tagText = state.chainCount > 0 ? 'YOU · ×' + state.chainCount : 'YOU';
     const bw = state.chainCount > 0 ? 52 : 34;
     const bh = 14;
     const bx = -bw * 0.5;
-    const by = -35;
+    const by = atExit ? 19 : -35;
     ctx.fillStyle = PALETTE.keyInk;
     ctx.fillRect(bx, by, bw, bh);
     ctx.strokeStyle = PALETTE.paperHalo;
@@ -346,7 +398,9 @@
 
     for (let i = 0; i < state.floatingCallouts.length; i++) {
       const fc = state.floatingCallouts[i];
-      const alpha = Math.max(0, Math.min(1, fc.life / fc.maxLife));
+      const ratio = fc.life / fc.maxLife;
+      if (ratio < 0.35) continue;
+      const alpha = Math.min(1, (ratio - 0.35) / 0.65);
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.font = '900 12px "Inter", "Helvetica Neue", Arial, sans-serif';
@@ -379,7 +433,10 @@
     const rx = 18;
     const ry = 17;
     const arm = 6;
-    ctx.strokeStyle = tile === TILE.SCORED_WALL ? PALETTE.heroVermilion : PALETTE.exitVerdigris;
+    ctx.strokeStyle =
+      tile === TILE.SCORED_WALL ? PALETTE.heroVermilion :
+      tile === TILE.TURNTABLE ? PALETTE.brassOchreDark :
+      PALETTE.exitVerdigris;
     ctx.lineWidth = 2.4;
 
     const corners = [
@@ -398,8 +455,8 @@
       ctx.stroke();
     }
 
-    // Crisp vector pointer icon on scored walls / troughs to make mouse interaction visible in stills.
-    if (tile === TILE.SCORED_WALL || tile === TILE.INK_TROUGH) {
+    // Crisp vector pointer icon on interactive walls, troughs, or brass turntables.
+    if (tile === TILE.SCORED_WALL || tile === TILE.INK_TROUGH || tile === TILE.TURNTABLE) {
       ctx.save();
       ctx.translate(12, 10);
       ctx.fillStyle = PALETTE.paperHalo;
@@ -471,6 +528,7 @@
     renderMisprintHatching: renderMisprintHatching,
     renderMisprintStampPlaques: renderMisprintStampPlaques,
     renderVermilionTrailAndStamps: renderVermilionTrailAndStamps,
+    renderProofGhost: renderProofGhost,
     renderPressmanCharacter: renderPressmanCharacter,
     renderParticlesAndCallouts: renderParticlesAndCallouts,
     renderMouseTargetReticle: renderMouseTargetReticle,
